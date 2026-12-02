@@ -1,0 +1,35 @@
+@startuml
+title F4 Expense Tags — Proposed Add/Edit Expense Sequence
+
+actor User
+participant "Expense Form
+React Hook Form" as Form
+participant "Zod Schema
+src/lib/schemas.ts" as Schema
+participant "tRPC Client
+src/trpc/client.tsx" as Client
+participant "tRPC Create/Update
+Procedure" as Procedure
+participant "Expense API
+src/lib/api.ts" as API
+database "PostgreSQL
+via Prisma" as DB
+
+User -> Form : Enter expense details and tags
+User -> Form : Submit
+Form -> Schema : Validate and normalize form values
+Schema --> Form : Validated ExpenseFormValues
+Form -> Client : create/update mutation
+Client -> Procedure : POST /api/trpc
+Procedure -> Schema : Validate expenseFormValues
+Schema --> Procedure : Validated input
+Procedure -> API : createExpense() / updateExpense()
+API -> DB : INSERT / UPDATE Expense,
+including tags
+DB --> API : Saved expense
+API --> Procedure : Expense record
+Procedure --> Client : expenseId
+Client --> Form : Mutation success
+Form --> User : Navigate back to group expense view
+
+@enduml
