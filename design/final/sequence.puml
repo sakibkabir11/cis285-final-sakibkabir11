@@ -2,18 +2,12 @@
 title F4 Expense Tags — Proposed Add/Edit Expense Sequence
 
 actor User
-participant "Expense Form
-React Hook Form" as Form
-participant "Zod Schema
-src/lib/schemas.ts" as Schema
-participant "tRPC Client
-src/trpc/client.tsx" as Client
-participant "tRPC Create/Update
-Procedure" as Procedure
-participant "Expense API
-src/lib/api.ts" as API
-database "PostgreSQL
-via Prisma" as DB
+participant "Expense Form\nReact Hook Form" as Form
+participant "Zod Schema\nsrc/lib/schemas.ts" as Schema
+participant "tRPC Client\nsrc/trpc/client.tsx" as Client
+participant "tRPC Create/Update\nProcedure" as Procedure
+participant "Expense API\nsrc/lib/api.ts" as API
+database "PostgreSQL\nvia Prisma" as DB
 
 User -> Form : Enter expense details and tags
 User -> Form : Submit
@@ -24,8 +18,7 @@ Client -> Procedure : POST /api/trpc
 Procedure -> Schema : Validate expenseFormValues
 Schema --> Procedure : Validated input
 Procedure -> API : createExpense() / updateExpense()
-API -> DB : INSERT / UPDATE Expense,
-including tags
+API -> DB : INSERT / UPDATE Expense, including tags
 DB --> API : Saved expense
 API --> Procedure : Expense record
 Procedure --> Client : expenseId
