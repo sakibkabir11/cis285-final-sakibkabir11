@@ -4,6 +4,34 @@ import * as z from 'zod'
 
 export const GROUP_INFORMATION_MAX = 10_000
 export const EXPENSE_NOTES_MAX = 5_000
+export const EXPENSE_TAGS_MAX = 10
+export const EXPENSE_TAG_MAX_LENGTH = 30
+
+const expenseTagsSchema = z
+  .array(z.string())
+  .transform((tags) => {
+    const cleaned: string[] = []
+    for (const rawTag of tags) {
+      const tag = rawTag.trim()
+      if (
+        tag &&
+        !cleaned.some(
+          (existing) => existing.toLowerCase() === tag.toLowerCase(),
+        )
+      )
+        cleaned.push(tag)
+    }
+    return cleaned
+  })
+  .superRefine((tags, ctx) => {
+    if (tags.length > EXPENSE_TAGS_MAX)
+      ctx.addIssue({ code: 'custom', message: 'tagsMax10' })
+    tags.forEach((tag, i) => {
+      if (tag.length > EXPENSE_TAG_MAX_LENGTH) {
+        ctx.addIssue({ code: 'custom', message: 'tagLength', path: [i] })
+      }
+    })
+  })
 
 export const groupFormSchema = z
   .object({
@@ -60,6 +88,7 @@ export const expenseFormSchema = z
       })
       .min(2, 'min2')
       .max(200, 'max200'),
+    tags: expenseTagsSchema.default([]),
     category: z.coerce.number().default(0),
     amount: z
       .union(

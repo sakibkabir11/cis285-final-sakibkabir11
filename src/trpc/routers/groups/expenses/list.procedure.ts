@@ -9,21 +9,29 @@ export const listGroupExpensesProcedure = baseProcedure
       cursor: z.number().int().min(0).optional(),
       limit: z.number().int().min(1).max(100).optional(),
       filter: z.string().max(200).optional(),
+      tag: z
+        .string()
+        .transform((value) => value.trim())
+        .pipe(z.string().max(30))
+        .optional(),
     }),
   )
-  .query(async ({ input: { groupId, cursor = 0, limit = 10, filter } }) => {
-    const expenses = await getGroupExpenses(groupId, {
-      offset: cursor,
-      length: limit + 1,
-      filter,
-    })
-    return {
-      expenses: expenses.slice(0, limit).map((expense) => ({
-        ...expense,
-        createdAt: new Date(expense.createdAt),
-        expenseDate: new Date(expense.expenseDate),
-      })),
-      hasMore: !!expenses[limit],
-      nextCursor: cursor + limit,
-    }
-  })
+  .query(
+    async ({ input: { groupId, cursor = 0, limit = 10, filter, tag } }) => {
+      const expenses = await getGroupExpenses(groupId, {
+        offset: cursor,
+        length: limit + 1,
+        filter,
+        tag,
+      })
+      return {
+        expenses: expenses.slice(0, limit).map((expense) => ({
+          ...expense,
+          createdAt: new Date(expense.createdAt),
+          expenseDate: new Date(expense.expenseDate),
+        })),
+        hasMore: !!expenses[limit],
+        nextCursor: cursor + limit,
+      }
+    },
+  )

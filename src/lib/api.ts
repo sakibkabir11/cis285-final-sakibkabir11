@@ -78,6 +78,7 @@ export async function createExpense(
       originalCurrency: expenseFormValues.originalCurrency,
       conversionRate: expenseFormValues.conversionRate,
       title: expenseFormValues.title,
+      tags: expenseFormValues.tags,
       paidById: expenseFormValues.paidBy,
       splitMode: expenseFormValues.splitMode,
       recurrenceRule: expenseFormValues.recurrenceRule,
@@ -282,6 +283,7 @@ export async function updateExpense(
       originalCurrency: expenseFormValues.originalCurrency,
       conversionRate: expenseFormValues.conversionRate,
       title: expenseFormValues.title,
+      tags: expenseFormValues.tags,
       categoryId: expenseFormValues.category,
       paidById: expenseFormValues.paidBy,
       splitMode: expenseFormValues.splitMode,
@@ -409,9 +411,19 @@ export async function getCategories() {
 
 export async function getGroupExpenses(
   groupId: string,
-  options?: { offset?: number; length?: number; filter?: string },
+  options?: { offset?: number; length?: number; filter?: string; tag?: string },
 ) {
   await createRecurringExpenses()
+
+  const tag = options?.tag?.trim()
+  const matchingTagExpenseIds = tag
+    ? await prisma.$queryRaw<{ id: string }[]>`
+        SELECT DISTINCT e.id
+        FROM "Expense" e, unnest(e.tags) AS expense_tag
+        WHERE e."groupId" = ${groupId}
+          AND lower(expense_tag) = lower(${tag})
+      `
+    : undefined
 
   return prisma.expense.findMany({
     select: {
@@ -433,10 +445,14 @@ export async function getGroupExpenses(
       splitMode: true,
       recurrenceRule: true,
       title: true,
+      tags: true,
       _count: { select: { documents: true } },
     },
     where: {
       groupId,
+      id: matchingTagExpenseIds
+        ? { in: matchingTagExpenseIds.map(({ id }) => id) }
+        : undefined,
       // Search matches the title or the notes (#601).
       OR: options?.filter
         ? [

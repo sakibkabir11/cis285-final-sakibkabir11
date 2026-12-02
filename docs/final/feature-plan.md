@@ -106,3 +106,14 @@ Add at least three Jest tests covering valid tags and trimming, blank/overlength
 **AI-assisted documentation prompts:** See [`AI_LOG.md`](../../AI_LOG.md).  
 **Existing-system diagrams:** `design/final/architecture.puml` and `design/final/data-model.puml`.  
 **Proposed feature sequence:** `design/final/sequence.puml`.
+
+## Test results
+
+| Requirement | Test | Pass/fail |
+|---|---|---|
+| Tag trimming, blank removal, length/count validation, and case-insensitive deduplication | Jest schema tests in `src/lib/schemas.test.ts` | Pass |
+| Exact case-insensitive tag matching, empty filter behavior, AND text search, filtering before pagination, and update persistence | Jest API tests in `src/lib/api.test.ts` | Pass |
+| Full project test suite | `npm test -- --runInBand` — 42 suites, 522 tests | Pass |
+| Type safety | `npm run check-types` | Pass |
+| New expense-tags database migration | `npx prisma migrate dev --name add_expense_tags` | Pass; migration created and applied locally |
+| Idempotent demo seed script | `npm run seed:demo` | Not run; the script is added, but database seeding was not verified |

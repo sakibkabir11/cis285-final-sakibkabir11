@@ -38,6 +38,28 @@ npx prisma migrate dev --name <name>     # create a new migration after changing
 npx prisma studio                        # browse the database
 ```
 
+### Expense Tags (F4)
+
+Expenses support multiple free-text tags. Tags appear on expense cards, and the
+expense list can be filtered by one exact tag, case-insensitively.
+
+To create or update the demo data, run:
+
+```sh
+npm run seed:demo
+```
+
+The command creates or updates the `final-demo` group with Alex, Jamie, and Sam,
+plus sample tagged expenses. A valid database connection must be configured
+before running the seed script.
+
+Run the unit tests and type check with:
+
+```sh
+npm test -- --runInBand
+npm run check-types
+```
+
 ---
 
 *The original Spliit README follows.*
