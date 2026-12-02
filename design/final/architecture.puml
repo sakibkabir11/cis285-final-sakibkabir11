@@ -9,44 +9,28 @@ skinparam shadowing false
 actor User
 
 package "Browser" {
-  component "React UI
-(src/app/, src/components/)" as UI
-  component "Next.js App Router pages
-and client components" as Pages
-  component "tRPC React client
-src/trpc/client.tsx
-React Query + httpBatchLink" as Client
+  component "React UI\n(src/app/, src/components/)" as UI
+  component "Next.js App Router pages\nand client components" as Pages
+  component "tRPC React client\nsrc/trpc/client.tsx\nReact Query + httpBatchLink" as Client
 }
 
 package "Next.js Server" {
-  component "App Router route handler
-src/app/api/trpc/[trpc]/route.ts" as Route
-  component "tRPC app router
-src/trpc/routers/_app.ts" as AppRouter
-  package "tRPC routers
-src/trpc/routers/" {
-    component "Groups router
-(groups/index.ts)" as Groups
-    component "Group expense procedures
-(groups/expenses/*.procedure.ts)" as ExpenseProcedures
-    component "Other routers
-(categories, balances,
-stats, activities)" as OtherProcedures
+  component "App Router route handler\nsrc/app/api/trpc/[trpc]/route.ts" as Route
+  component "tRPC app router\nsrc/trpc/routers/_app.ts" as AppRouter
+  package "tRPC routers\nsrc/trpc/routers/" {
+    component "Groups router\n(groups/index.ts)" as Groups
+    component "Group expense procedures\n(groups/expenses/*.procedure.ts)" as ExpenseProcedures
+    component "Other routers\n(categories, balances,\nstats, activities)" as OtherProcedures
   }
-  package "Shared application logic
-src/lib/" {
-    component "Zod schemas
-schemas.ts" as Schemas
-    component "API / business logic
-api.ts" as API
-    component "Prisma client setup
-prisma.ts" as PrismaSetup
+  package "Shared application logic\nsrc/lib/" {
+    component "Zod schemas\nschemas.ts" as Schemas
+    component "API / business logic\napi.ts" as API
+    component "Prisma client setup\nprisma.ts" as PrismaSetup
   }
 }
 
 package "Persistence" {
-  component "Prisma ORM
-Generated Prisma Client" as Prisma
+  component "Prisma ORM\nGenerated Prisma Client" as Prisma
   database "PostgreSQL" as DB
 }
 
@@ -61,8 +45,7 @@ Groups --> ExpenseProcedures
 ExpenseProcedures --> Schemas : input validation
 ExpenseProcedures --> API : call business functions
 API --> Prisma : database operations
-PrismaSetup ..> Prisma : creates client
-with PrismaPg adapter
+PrismaSetup ..> Prisma : creates client\nwith PrismaPg adapter
 Prisma --> DB : SQL via PostgreSQL driver
 
 note bottom of ExpenseProcedures
