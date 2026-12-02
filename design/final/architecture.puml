@@ -50,8 +50,8 @@ Generated Prisma Client" as Prisma
   database "PostgreSQL" as DB
 }
 
-User --> UI
-UI --> Pages
+User --> Pages
+Pages --> UI : shared UI components
 Pages --> Client : React hooks / mutations
 Client --> Route : HTTP POST /api/trpc
 Route --> AppRouter : fetchRequestHandler
