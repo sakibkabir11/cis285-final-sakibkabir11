@@ -99,7 +99,9 @@ The proposed create/update interaction is [`design/final/sequence.puml`](../../d
 
 ### Testing
 
-Add at least three Jest tests covering valid tags and trimming, blank/overlength values, and case-insensitive duplicate removal. Also verify tag persistence on create/update, exact case-insensitive filtering, combined text/tag filtering, pagination, and unchanged behavior for untagged expenses. Record actual test results after running the checks; do not mark unrun tests as passing.
+Automated Jest schema tests cover trimming, blank-tag removal, maximum tag length and count, and case-insensitive deduplication. Jest API tests cover tag persistence on update, exact case-insensitive filtering, combining tag and text filters before pagination, and empty-filter behavior. The full test suite (`npm test -- --runInBand`) and type check (`npm run check-types`) have passed.
+
+Browser-level manual verification passed for creating, editing, and removing tags; displaying tags on expense cards; and using the tag filter. The specific checks are recorded in the FR-by-FR results below.
 
 ---
 
@@ -111,9 +113,9 @@ Add at least three Jest tests covering valid tags and trimming, blank/overlength
 
 | Requirement | Test | Pass/fail |
 |---|---|---|
-| Tag trimming, blank removal, length/count validation, and case-insensitive deduplication | Jest schema tests in `src/lib/schemas.test.ts` | Pass |
-| Exact case-insensitive tag matching, empty filter behavior, AND text search, filtering before pagination, and update persistence | Jest API tests in `src/lib/api.test.ts` | Pass |
-| Full project test suite | `npm test -- --runInBand` — 42 suites, 522 tests | Pass |
-| Type safety | `npm run check-types` | Pass |
-| New expense-tags database migration | `npx prisma migrate dev --name add_expense_tags` | Pass; migration created and applied locally |
-| Idempotent demo seed script | `npm run seed:demo` | Not run; the script is added, but database seeding was not verified |
+| **FR-01 — Add and edit tags.** Given a user creates or edits an expense, when they submit one or more valid tags, then the tags are saved with that expense; removing all tags saves an empty collection. | Manual browser test: created `Sydney Trip` with `Food` and `Trip`; edited it to add `Hotel`; then removed all three tags and saved. Each save succeeded and the tags reflected the saved state. API update persistence is also covered by Jest test `persists normalized tags when updating an expense` in `src/lib/api.test.ts`. | Pass |
+| **FR-02 — Validate tags.** Given a tag is entered, when the expense is submitted, then leading/trailing whitespace is trimmed, blank tags are excluded or rejected, duplicate tags are removed case-insensitively while preserving the first capitalization, and invalid limits are rejected. An expense may have at most 10 tags, each 1–30 characters after trimming. | Jest tests `trims valid tags and removes blank values`, `rejects tags over 30 characters and more than 10 tags`, and `deduplicates tags case-insensitively and preserves first capitalization` in `src/lib/schemas.test.ts`. | Pass |
+| **FR-03 — Display tags.** Given an expense has tags, when its card appears in the expense list, then its tags are displayed beneath the title; if it has no tags, no empty tag area is displayed. | Manual browser test: confirmed `Food` and `Trip` appeared on the `Sydney Trip` expense card, then confirmed the tags disappeared from the card after removing all tags and saving. | Pass |
+| **FR-04 — Filter by one tag.** Given a user enters a tag in the expense-list filter, when results load, then only expenses with an exact case-insensitive tag match are returned. The tag filter combines with existing title/notes search using AND semantics, is applied before pagination, and is removed when the input is cleared. | Manual browser tests: lowercase `food` returned `Sydney Trip`; filter `Food` included `Sydney Trip` and excluded `Road Trip Meal` tagged `Road Food`; combined `Food` plus `Sydney` returned `Sydney Trip`, while `Food` plus `Birthday` returned no results; clearing both filters restored the full list including both expenses. Jest tests `matches a trimmed tag case-insensitively and combines filters before pagination` and `does not apply a database tag condition for an empty tag filter` in `src/lib/api.test.ts` cover API query behavior. | Pass |
+
+Overall checks: `npm test -- --runInBand` passed (42 suites, 522 tests); `npm run check-types` passed; `npm run lint` completed with 0 errors and 21 warnings; `git diff --check` passed. The demo seed command was reported as run successfully twice.

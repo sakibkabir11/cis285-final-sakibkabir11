@@ -38,4 +38,57 @@ This log records the AI-assisted prompts used to reverse-engineer the existing s
   - `src/trpc/routers/groups/expenses/create.procedure.ts`
   - `src/lib/api.ts`
   - `src/lib/prisma.ts`
-- The PlantUML files still need to be opened with the PlantUML extension in the Codespace and visually previewed before Step 2 is considered fully verified.
+- All three PlantUML diagrams were opened in the Codespace and visually confirmed to render: `design/final/architecture.puml`, `design/final/data-model.puml`, and `design/final/sequence.puml`.
+
+## Step 3 implementation and Step 4 testing/documentation
+
+### Codex implementation work
+
+Codex implemented the approved Expense Tags (F4) plan: server-side tag validation and normalization, the create/edit expense form, expense-card tag display, exact case-insensitive tag filtering in the database, the new Prisma migration, the idempotent `seed:demo` script, and Jest coverage for schema and API behavior.
+
+The original Step 3 request is available in the conversation. Selected verbatim excerpts:
+
+> “Read `docs/final/feature-plan.md`, then inspect the files it lists.”
+>
+> “Implement the feature exactly as planned”
+>
+> “Then run `npm test` and `npm run check-types`, fix any problems you caused, and report what you changed and the test results.”
+
+### Follow-up Codex prompts
+
+**Seed environment loading — actual prompt excerpt:**
+
+> “Fix the environment-variable loading issue in `src/scripts/seed-demo.ts`.”
+
+The follow-up explained that direct `tsx` execution does not load `prisma.config.ts`; Codex added `import 'dotenv/config'` before reading `POSTGRES_PRISMA_URL`, leaving the adapter and upserts intact.
+
+**Tag input length — actual prompt excerpt:**
+
+> “In `src/app/groups/[groupId]/expenses/expense-form.tsx`, find the input used to enter expense tags. Change its `maxLength` from `32` to `30` so it matches the `EXPENSE_TAG_MAX_LENGTH` validation limit in `src/lib/schemas.ts`.”
+
+### ChatGPT review and verification
+
+ChatGPT reviewed the implementation against the approved plan and project restrictions, inspected the migration and seed behavior, and checked the test evidence and diffs. The seed command was reported as having run successfully twice; this is the reported result, rather than a run performed during this documentation update.
+
+- `npm test -- --runInBand` — 42 suites and 522 tests passed.
+- `npm run check-types` — passed.
+- `npm run lint` — 0 errors and 21 warnings (command run during Step 4 documentation work).
+- `git diff --check` — passed.
+- `npm run seed:demo` — reported successful on two runs.
+
+### Manual browser verification
+
+The following F4 browser checks were reported as performed and passed:
+
+1. Created an expense titled `Sydney Trip` with tags `Food` and `Trip`. Its save succeeded after regenerating Prisma Client and restarting the development server.
+2. Confirmed both tags appeared on the expense card.
+3. Edited the expense, added `Hotel`, and confirmed all three tags appeared.
+4. Removed all three tags and saved; the tags disappeared from the card.
+5. Added `Food` and `Trip` again. Searching with lowercase `food` returned `Sydney Trip`, confirming case-insensitive matching.
+6. Created `Road Trip Meal` with the tag `Road Food`. With the filter set to `Food`, `Sydney Trip` appeared and `Road Trip Meal` did not, confirming exact matching.
+7. Combined the `Food` tag filter with regular text search: `Sydney` returned `Sydney Trip`, while `Birthday` returned no results.
+8. Cleared both filters; the full expense list returned, including `Sydney Trip` and `Road Trip Meal`.
+
+The initial create attempt failed because Prisma Client had not yet been regenerated for the schema change. Regenerating Prisma Client and restarting the development server resolved the issue; the subsequent create and the reported edit/removal saves succeeded.
+
+The plan's FR test table records these manual results alongside the automated schema/API tests. FR-02's existing Jest evidence and the recorded full test-suite and type-check results are unchanged.
