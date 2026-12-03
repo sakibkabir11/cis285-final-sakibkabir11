@@ -3,7 +3,7 @@
 - **Student:** Sakib Kabir
 - **Feature:** Expense Tags (F4)
 - **Feature plan:** [docs/final/feature-plan.md](docs/final/feature-plan.md)
-- **Pull request:** TODO: add PR link after creating the pull request
+- **Pull request:** [#1 — Add expense tags and filtering (F4)](https://github.com/sakibkabir11/cis285-final-sakibkabir11/pull/1)
 
 This project builds on the original [Spliit project](https://github.com/spliit-app/spliit).
 
