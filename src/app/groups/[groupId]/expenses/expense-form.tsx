@@ -2,6 +2,7 @@ import { CategorySelector } from '@/components/category-selector'
 import { CurrencySelector } from '@/components/currency-selector'
 import { ExpenseDocumentsInput } from '@/components/expense-documents-input'
 import { SubmitButton } from '@/components/submit-button'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -64,7 +65,7 @@ import {
 } from '@/lib/utils'
 import { AppRouterOutput } from '@/trpc/routers/_app'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ChevronRight, Save } from 'lucide-react'
+import { ChevronRight, Save, X } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
@@ -218,6 +219,7 @@ export function ExpenseForm({
     defaultValues: expense
       ? {
           title: expense.title,
+          tags: expense.tags,
           expenseDate: expense.expenseDate ?? getTodayForDateInput(),
           amount: amountAsDecimal(expense.amount, groupCurrency),
           originalCurrency: expense.originalCurrency ?? group.currencyCode,
@@ -252,6 +254,7 @@ export function ExpenseForm({
       : isRepayment
         ? {
             title: t('reimbursement'),
+            tags: [],
             expenseDate: getTodayForDateInput(),
             amount: amountAsDecimal(
               Number(searchParams.get('amount')) || 0,
@@ -281,6 +284,7 @@ export function ExpenseForm({
           }
         : {
             title: searchParams.get('title') ?? '',
+            tags: [],
             expenseDate: searchParams.get('date')
               ? new Date(searchParams.get('date') as string)
               : getTodayForDateInput(),
@@ -312,6 +316,7 @@ export function ExpenseForm({
           },
   })
   const [isCategoryLoading, setCategoryLoading] = useState(false)
+  const [tagDraft, setTagDraft] = useState('')
   const activeUserId = useActiveUser(group.id)
   const sendEvent = useAnalytics()
 
@@ -670,6 +675,82 @@ export function ExpenseForm({
                   <FormMessage />
                 </FormItem>
               )}
+            />
+
+            <FormField
+              control={form.control}
+              name="tags"
+              render={({ field }) => {
+                const tags = field.value ?? []
+                return (
+                  <FormItem>
+                    <FormLabel>{t('tagsField.label')}</FormLabel>
+                    <div className="flex flex-wrap gap-2">
+                      {tags.map((tag, index) => (
+                        <Badge key={`${tag}-${index}`} variant="secondary">
+                          {tag}
+                          <button
+                            type="button"
+                            aria-label={t('tagsField.remove', { tag })}
+                            className="ml-1"
+                            onClick={() =>
+                              field.onChange(tags.filter((_, i) => i !== index))
+                            }
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </Badge>
+                      ))}
+                    </div>
+                    <div className="flex gap-2">
+                      <Input
+                        value={tagDraft}
+                        maxLength={30}
+                        placeholder={t('tagsField.placeholder')}
+                        onChange={(event) => setTagDraft(event.target.value)}
+                        onKeyDown={(event) => {
+                          if (event.key !== 'Enter' && event.key !== ',') return
+                          event.preventDefault()
+                          const tag = tagDraft.trim()
+                          if (
+                            tag &&
+                            tags.length < 10 &&
+                            !tags.some(
+                              (existing) =>
+                                existing.toLowerCase() === tag.toLowerCase(),
+                            )
+                          )
+                            field.onChange([...tags, tag])
+                          setTagDraft('')
+                        }}
+                      />
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        disabled={!tagDraft.trim() || tags.length >= 10}
+                        onClick={() => {
+                          const tag = tagDraft.trim()
+                          if (
+                            tag &&
+                            !tags.some(
+                              (existing) =>
+                                existing.toLowerCase() === tag.toLowerCase(),
+                            )
+                          )
+                            field.onChange([...tags, tag])
+                          setTagDraft('')
+                        }}
+                      >
+                        {t('tagsField.add')}
+                      </Button>
+                    </div>
+                    <FormDescription>
+                      {t('tagsField.description')}
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )
+              }}
             />
 
             <FormField

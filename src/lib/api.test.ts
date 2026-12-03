@@ -4,6 +4,7 @@ import { ExpenseFormValues } from './schemas'
 
 jest.mock('./prisma', () => ({
   prisma: {
+    $queryRaw: jest.fn(),
     $transaction: jest.fn(),
     activity: { create: jest.fn() },
     expense: { findMany: jest.fn(), findUnique: jest.fn(), update: jest.fn() },
@@ -18,6 +19,53 @@ jest.mock('./random', () => ({
 }))
 
 describe('getGroupExpenses', () => {
+  beforeEach(() => jest.clearAllMocks())
+
+  it('matches a trimmed tag case-insensitively and combines filters before pagination', async () => {
+    jest.mocked(prisma.recurringExpenseLink.findMany).mockResolvedValue([])
+    jest.mocked(prisma.$queryRaw).mockResolvedValue([{ id: 'expense-1' }])
+    jest.mocked(prisma.expense.findMany).mockResolvedValue([])
+
+    await getGroupExpenses('group-1', {
+      tag: ' Trip ',
+      filter: 'Dinner',
+      offset: 20,
+      length: 21,
+    })
+
+    const rawQuery = jest.mocked(prisma.$queryRaw).mock.calls[0]
+    expect(String(rawQuery?.[0])).toContain('lower(expense_tag) = lower(')
+    expect(rawQuery?.slice(1)).toEqual(['group-1', 'Trip'])
+
+    const query = jest.mocked(prisma.expense.findMany).mock.calls[0][0]
+    expect(query).toMatchObject({
+      where: {
+        groupId: 'group-1',
+        id: { in: ['expense-1'] },
+        OR: [
+          { title: { contains: 'Dinner', mode: 'insensitive' } },
+          { notes: { contains: 'Dinner', mode: 'insensitive' } },
+        ],
+      },
+      skip: 20,
+      take: 21,
+    })
+  })
+
+  it('does not apply a database tag condition for an empty tag filter', async () => {
+    jest.mocked(prisma.recurringExpenseLink.findMany).mockResolvedValue([])
+    jest.mocked(prisma.expense.findMany).mockResolvedValue([])
+
+    await getGroupExpenses('group-1', { tag: '  ', offset: 0, length: 10 })
+
+    expect(prisma.$queryRaw).not.toHaveBeenCalled()
+    expect(
+      jest.mocked(prisma.expense.findMany).mock.calls[0]?.[0]?.where,
+    ).toMatchObject({
+      groupId: 'group-1',
+    })
+  })
+
   it('copies the documents of a recurring expense to the next occurrence instead of moving them', async () => {
     const document = {
       id: 'document-1',
@@ -266,6 +314,27 @@ describe('updateExpense', () => {
   }
 
   beforeEach(() => jest.clearAllMocks())
+
+  it('persists normalized tags when updating an expense', async () => {
+    jest.mocked(prisma.group.findUnique).mockResolvedValue({
+      id: 'group-1',
+      participants: [{ id: 'participant-1' }],
+    } as never)
+    jest
+      .mocked(prisma.expense.findUnique)
+      .mockResolvedValue(existingExpense as never)
+    jest.mocked(prisma.expense.update).mockResolvedValue({} as never)
+
+    await updateExpense(
+      'group-1',
+      'expense-1',
+      formValues({ tags: ['Trip', 'Work'] }),
+    )
+
+    expect(
+      jest.mocked(prisma.expense.update).mock.calls[0][0].data.tags,
+    ).toEqual(['Trip', 'Work'])
+  })
 
   it('reschedules the next occurrence from the new expense date', async () => {
     const link = await linkUpdate(

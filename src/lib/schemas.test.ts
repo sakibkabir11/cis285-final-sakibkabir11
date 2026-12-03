@@ -60,3 +60,37 @@ describe('expenseFormSchema, split by amount', () => {
     ])
   })
 })
+
+describe('expenseFormSchema tags', () => {
+  it('trims valid tags and removes blank values', () => {
+    const result = expenseFormSchema.safeParse({
+      ...byAmountExpense('100', ['100']),
+      tags: [' Trip ', '  ', 'Work'],
+    })
+
+    expect(result.success && result.data.tags).toEqual(['Trip', 'Work'])
+  })
+
+  it('rejects tags over 30 characters and more than 10 tags', () => {
+    const tooLong = expenseFormSchema.safeParse({
+      ...byAmountExpense('100', ['100']),
+      tags: ['x'.repeat(31)],
+    })
+    const tooMany = expenseFormSchema.safeParse({
+      ...byAmountExpense('100', ['100']),
+      tags: Array.from({ length: 11 }, (_, i) => `tag${i}`),
+    })
+
+    expect(tooLong.success).toBe(false)
+    expect(tooMany.success).toBe(false)
+  })
+
+  it('deduplicates tags case-insensitively and preserves first capitalization', () => {
+    const result = expenseFormSchema.safeParse({
+      ...byAmountExpense('100', ['100']),
+      tags: ['Trip', 'trip', ' TRIP ', 'Work'],
+    })
+
+    expect(result.success && result.data.tags).toEqual(['Trip', 'Work'])
+  })
+})

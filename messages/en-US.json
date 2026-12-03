@@ -32,6 +32,8 @@
     "exportJson": "Export to JSON",
     "exportCsv": "Export to CSV",
     "searchPlaceholder": "Search for an expense…",
+    "tagFilterLabel": "Filter expenses by tag",
+    "tagFilterPlaceholder": "Filter by tag…",
     "ActiveUserModal": {
       "title": "Who are you?",
       "description": "Tell us which participant you are to let us customize how the information is displayed.",
@@ -283,6 +285,13 @@
     "notesField": {
       "label": "Notes"
     },
+    "tagsField": {
+      "label": "Tags",
+      "placeholder": "Add a tag",
+      "description": "Add up to 10 tags, each up to 30 characters.",
+      "add": "Add",
+      "remove": "Remove {tag}"
+    },
     "selectNone": "Select none",
     "selectAll": "Select all",
     "shares": "share(s)",
@@ -492,6 +501,8 @@
     "max5": "Enter at most five characters.",
     "max50": "Enter at most 50 characters.",
     "max200": "Enter at most 200 characters.",
+    "tagsMax10": "An expense can have at most 10 tags.",
+    "tagLength": "Each tag must contain 1 to 30 characters.",
     "max5000": "Enter at most 5,000 characters.",
     "max10000": "Enter at most 10,000 characters.",
     "duplicateParticipantName": "Another participant already has this name.",

@@ -2,6 +2,7 @@
 
 import { ExpenseCard } from '@/app/groups/[groupId]/expenses/expense-card'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { SearchBar } from '@/components/ui/search-bar'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -24,7 +25,10 @@ const PAGE_SIZE = 20
 export function ExpenseList() {
   const { groupId, group } = useCurrentGroup()
   const [searchText, setSearchText] = useState('')
+  const [tagText, setTagText] = useState('')
   const [debouncedSearchText] = useDebounce(searchText, 300)
+  const [debouncedTagText] = useDebounce(tagText, 300)
+  const t = useTranslations('Expenses')
 
   const participants = group?.participants
 
@@ -55,9 +59,18 @@ export function ExpenseList() {
         maxLength={200}
         onValueChange={(value) => setSearchText(value)}
       />
+      <Input
+        className="mx-4 sm:mx-6 my-2 w-[calc(100%-2rem)] sm:w-[calc(100%-3rem)] bg-muted border-none text-sm"
+        maxLength={30}
+        aria-label={t('tagFilterLabel')}
+        placeholder={t('tagFilterPlaceholder')}
+        value={tagText}
+        onChange={(event) => setTagText(event.target.value)}
+      />
       <ExpenseListForSearch
         groupId={groupId}
         searchText={debouncedSearchText}
+        tagText={debouncedTagText}
       />
     </>
   )
@@ -66,9 +79,11 @@ export function ExpenseList() {
 const ExpenseListForSearch = ({
   groupId,
   searchText,
+  tagText,
 }: {
   groupId: string
   searchText: string
+  tagText: string
 }) => {
   const utils = trpc.useUtils()
   const { group } = useCurrentGroup()
@@ -89,7 +104,7 @@ const ExpenseListForSearch = ({
     isLoading: expensesAreLoading,
     fetchNextPage,
   } = trpc.groups.expenses.list.useInfiniteQuery(
-    { groupId, limit: PAGE_SIZE, filter: searchText },
+    { groupId, limit: PAGE_SIZE, filter: searchText, tag: tagText },
     { getNextPageParam: ({ nextCursor }) => nextCursor },
   )
   // Memoised so the bucketing below is only redone when a page arrives, not on

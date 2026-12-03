@@ -1,3 +1,20 @@
+# CIS 285 Final Project
+
+- **Student:** Sakib Kabir
+- **Feature:** Expense Tags (F4)
+- **Feature plan:** [docs/final/feature-plan.md](docs/final/feature-plan.md)
+- **Pull request:** TODO: add PR link after creating the pull request
+
+This project builds on the original [Spliit project](https://github.com/spliit-app/spliit).
+
+## How to try Expense Tags
+
+1. Create a new Codespace on the `main` branch.
+2. Wait for setup to finish.
+3. Open or forward port 3000.
+4. Visit `/groups/final-demo`.
+5. Create or edit an expense, enter tags in the Tags field, and add each tag. Tags appear on expense cards. Enter one tag in the expense-list tag filter to show exact matches, ignoring case.
+
 # CIS 285 Final Project Starter (Spliit)
 
 This repository is the **starter template** for the CIS 285 Software Engineering Tools final project at the University of Michigan–Dearborn. It contains [Spliit](https://github.com/spliit-app/spliit) (MIT License, by Sebastien Castiel and contributors), copied from upstream commit [`f293974`](https://github.com/spliit-app/spliit/commit/f293974bb3f0da063c1ced76a4abeb48eddee1e3) (Nov 12, 2026), plus a dev container set up for GitHub Codespaces.
@@ -36,6 +53,28 @@ npm run check-types                      # TypeScript
 npm run lint                             # oxlint
 npx prisma migrate dev --name <name>     # create a new migration after changing prisma/schema.prisma
 npx prisma studio                        # browse the database
+```
+
+### Expense Tags (F4)
+
+Expenses support multiple free-text tags. Tags appear on expense cards, and the
+expense list can be filtered by one exact tag, case-insensitively.
+
+To create or update the demo data, run:
+
+```sh
+npm run seed:demo
+```
+
+The command creates or updates the `final-demo` group with Alex, Jamie, and Sam,
+plus sample tagged expenses. A valid database connection must be configured
+before running the seed script.
+
+Run the unit tests and type check with:
+
+```sh
+npm test -- --runInBand
+npm run check-types
 ```
 
 ---
